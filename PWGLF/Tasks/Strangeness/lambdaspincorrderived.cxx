@@ -49,7 +49,9 @@
 #include <cstddef>
 #include <cstdint>
 #include <deque>
+#include <set>
 #include <string>
+#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -2557,15 +2559,15 @@ struct lambdaspincorrderived {
             fillFixedLegControlMap(tX.v0Status(), t2.v0Status(), 1, false,
                                    ROOT::Math::PtEtaPhiMVector(t2.lambdaPt(), t2.lambdaEta(), t2.lambdaPhi(), t2.lambdaMass()),
                                    wSELeg1);
-            auto proton = ROOT::Math::PtEtaPhiMVector(tX.protonPt(), tX.protonEta(), tX.protonPhi(), o2::constants::physics::MassProton);
-            auto lambda = ROOT::Math::PtEtaPhiMVector(tX.lambdaPt(), tX.lambdaEta(), tX.lambdaPhi(), tX.lambdaMass());
-            auto proton2 = ROOT::Math::PtEtaPhiMVector(t2.protonPt(), t2.protonEta(), t2.protonPhi(), o2::constants::physics::MassProton);
-            auto lambda2 = ROOT::Math::PtEtaPhiMVector(t2.lambdaPt(), t2.lambdaEta(), t2.lambdaPhi(), t2.lambdaMass());
+            auto protonVec1 = ROOT::Math::PtEtaPhiMVector(tX.protonPt(), tX.protonEta(), tX.protonPhi(), o2::constants::physics::MassProton);
+            auto lambdaVec1 = ROOT::Math::PtEtaPhiMVector(tX.lambdaPt(), tX.lambdaEta(), tX.lambdaPhi(), tX.lambdaMass());
+            auto protonVec2 = ROOT::Math::PtEtaPhiMVector(t2.protonPt(), t2.protonEta(), t2.protonPhi(), o2::constants::physics::MassProton);
+            auto lambdaVec2 = ROOT::Math::PtEtaPhiMVector(t2.lambdaPt(), t2.lambdaEta(), t2.lambdaPhi(), t2.lambdaMass());
 
             // const int ptype = pairTypeCode(tX.v0Status(), t2.v0Status());
 
             const float meWeight = finalMixWeightLeg1;
-            const float dPhi = deltaPhiMinusPiToPi(static_cast<float>(lambda.Phi()), static_cast<float>(lambda2.Phi()));
+            const float dPhi = deltaPhiMinusPiToPi(static_cast<float>(lambdaVec1.Phi()), static_cast<float>(lambdaVec2.Phi()));
             if ((tX.v0Status() == 0 && t2.v0Status() == 1) || (tX.v0Status() == 1 && t2.v0Status() == 0)) {
               if (fillHistConfig.fillBasicQAHistos) {
                 histos.fill(HIST("deltaPhiMix"), dPhi, meWeight);
@@ -2575,11 +2577,11 @@ struct lambdaspincorrderived {
             const int s2 = t2.v0Status();
 
             if (s1 == 0 && s2 == 1) {
-              fillHistograms(0, 1, lambda, lambda2, proton, proton2, 1, meWeight, 1, 1);
+              fillHistograms(0, 1, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, 1, 1);
             } else if (s1 == 1 && s2 == 0) {
-              fillHistograms(1, 0, lambda, lambda2, proton2, proton, 1, meWeight, 2, 1);
+              fillHistograms(1, 0, lambdaVec1, lambdaVec2, protonVec2, protonVec1, 1, meWeight, 2, 1);
             } else {
-              fillHistograms(s1, s2, lambda, lambda2, proton, proton2, 1, meWeight, 1, 1);
+              fillHistograms(s1, s2, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, 1, 1);
             }
           }
         }
@@ -2616,25 +2618,25 @@ struct lambdaspincorrderived {
             fillFixedLegControlMap(t1.v0Status(), tY.v0Status(), 2, false,
                                    ROOT::Math::PtEtaPhiMVector(t1.lambdaPt(), t1.lambdaEta(), t1.lambdaPhi(), t1.lambdaMass()),
                                    wSELeg2);
-            auto proton = ROOT::Math::PtEtaPhiMVector(t1.protonPt(), t1.protonEta(), t1.protonPhi(), o2::constants::physics::MassProton);
-            auto lambda = ROOT::Math::PtEtaPhiMVector(t1.lambdaPt(), t1.lambdaEta(), t1.lambdaPhi(), t1.lambdaMass());
-            auto proton2 = ROOT::Math::PtEtaPhiMVector(tY.protonPt(), tY.protonEta(), tY.protonPhi(), o2::constants::physics::MassProton);
-            auto lambda2 = ROOT::Math::PtEtaPhiMVector(tY.lambdaPt(), tY.lambdaEta(), tY.lambdaPhi(), tY.lambdaMass());
+            auto protonVec1 = ROOT::Math::PtEtaPhiMVector(t1.protonPt(), t1.protonEta(), t1.protonPhi(), o2::constants::physics::MassProton);
+            auto lambdaVec1 = ROOT::Math::PtEtaPhiMVector(t1.lambdaPt(), t1.lambdaEta(), t1.lambdaPhi(), t1.lambdaMass());
+            auto protonVec2 = ROOT::Math::PtEtaPhiMVector(tY.protonPt(), tY.protonEta(), tY.protonPhi(), o2::constants::physics::MassProton);
+            auto lambdaVec2 = ROOT::Math::PtEtaPhiMVector(tY.lambdaPt(), tY.lambdaEta(), tY.lambdaPhi(), tY.lambdaMass());
 
             // const int ptype = pairTypeCode(t1.v0Status(), tY.v0Status());
             const float meWeight = finalMixWeightLeg2;
-            const float dPhi = deltaPhiMinusPiToPi(static_cast<float>(lambda.Phi()), static_cast<float>(lambda2.Phi()));
+            const float dPhi = deltaPhiMinusPiToPi(static_cast<float>(lambdaVec1.Phi()), static_cast<float>(lambdaVec2.Phi()));
             if (fillHistConfig.fillBasicQAHistos) {
               histos.fill(HIST("deltaPhiMix"), dPhi, meWeight);
             }
             const int s1 = t1.v0Status();
             const int s2 = tY.v0Status();
             if (s1 == 0 && s2 == 1) {
-              fillHistograms(0, 1, lambda, lambda2, proton, proton2, 1, meWeight, 2, 2);
+              fillHistograms(0, 1, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, 2, 2);
             } else if (s1 == 1 && s2 == 0) {
-              fillHistograms(1, 0, lambda, lambda2, proton, proton2, 1, meWeight, 2, 2);
+              fillHistograms(1, 0, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, 2, 2);
             } else {
-              fillHistograms(s1, s2, lambda, lambda2, proton, proton2, 1, meWeight, 2, 2);
+              fillHistograms(s1, s2, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, 2, 2);
             }
           }
         }
@@ -2899,7 +2901,7 @@ struct lambdaspincorrderived {
         const bool doMixLeg2 = (cfgMixLegMode.value == 1 || cfgMixLegMode.value == 2);
 
         struct PV {
-          AllTrackCandidates* pool;
+          AllTrackCandidates* pool = nullptr;
           int nRepl1 = 0;
           int nRepl2 = 0;
         };
@@ -2978,7 +2980,7 @@ struct lambdaspincorrderived {
         }
 
         for (const auto& pv : usable) {
-          auto& poolB = *pv.pool;
+          const auto& poolB = *pv.pool;
 
           for (const auto& tX : poolB) {
             if (!selectionV0(tX)) {
@@ -2991,25 +2993,25 @@ struct lambdaspincorrderived {
                 fillReplacementControlMap(tX.v0Status(), t2.v0Status(), 1, false,
                                           ROOT::Math::PtEtaPhiMVector(tX.lambdaPt(), tX.lambdaEta(), tX.lambdaPhi(), tX.lambdaMass()),
                                           wBase);
-                auto proton = ROOT::Math::PtEtaPhiMVector(tX.protonPt(), tX.protonEta(), tX.protonPhi(),
-                                                          o2::constants::physics::MassProton);
-                auto lambda = ROOT::Math::PtEtaPhiMVector(tX.lambdaPt(), tX.lambdaEta(), tX.lambdaPhi(),
-                                                          tX.lambdaMass());
-                auto proton2 = ROOT::Math::PtEtaPhiMVector(t2.protonPt(), t2.protonEta(), t2.protonPhi(),
-                                                           o2::constants::physics::MassProton);
-                auto lambda2 = ROOT::Math::PtEtaPhiMVector(t2.lambdaPt(), t2.lambdaEta(), t2.lambdaPhi(),
-                                                           t2.lambdaMass());
+                auto protonVec1 = ROOT::Math::PtEtaPhiMVector(tX.protonPt(), tX.protonEta(), tX.protonPhi(),
+                                                              o2::constants::physics::MassProton);
+                auto lambdaVec1 = ROOT::Math::PtEtaPhiMVector(tX.lambdaPt(), tX.lambdaEta(), tX.lambdaPhi(),
+                                                              tX.lambdaMass());
+                auto protonVec2 = ROOT::Math::PtEtaPhiMVector(t2.protonPt(), t2.protonEta(), t2.protonPhi(),
+                                                              o2::constants::physics::MassProton);
+                auto lambdaVec2 = ROOT::Math::PtEtaPhiMVector(t2.lambdaPt(), t2.lambdaEta(), t2.lambdaPhi(),
+                                                              t2.lambdaMass());
 
                 const float dPhi = RecoDecay::constrainAngle(
-                  RecoDecay::constrainAngle(lambda.Phi(), 0.0F, harmonic) -
-                    RecoDecay::constrainAngle(lambda2.Phi(), 0.0F, harmonic),
+                  RecoDecay::constrainAngle(lambdaVec1.Phi(), 0.0F, harmonic) -
+                    RecoDecay::constrainAngle(lambdaVec2.Phi(), 0.0F, harmonic),
                   -TMath::Pi(), harmonicDphi);
 
                 if (fillHistConfig.fillBasicQAHistos) {
                   histos.fill(HIST("deltaPhiMix"), dPhi, wBase);
                 }
                 fillHistograms(tX.v0Status(), t2.v0Status(),
-                               lambda, lambda2, proton, proton2,
+                               lambdaVec1, lambdaVec2, protonVec1, protonVec2,
                                1, wBase, 1);
               }
             }
@@ -3020,25 +3022,25 @@ struct lambdaspincorrderived {
                 fillReplacementControlMap(t1.v0Status(), tX.v0Status(), 2, false,
                                           ROOT::Math::PtEtaPhiMVector(tX.lambdaPt(), tX.lambdaEta(), tX.lambdaPhi(), tX.lambdaMass()),
                                           wBase);
-                auto proton = ROOT::Math::PtEtaPhiMVector(t1.protonPt(), t1.protonEta(), t1.protonPhi(),
-                                                          o2::constants::physics::MassProton);
-                auto lambda = ROOT::Math::PtEtaPhiMVector(t1.lambdaPt(), t1.lambdaEta(), t1.lambdaPhi(),
-                                                          t1.lambdaMass());
-                auto proton2 = ROOT::Math::PtEtaPhiMVector(tX.protonPt(), tX.protonEta(), tX.protonPhi(),
-                                                           o2::constants::physics::MassProton);
-                auto lambda2 = ROOT::Math::PtEtaPhiMVector(tX.lambdaPt(), tX.lambdaEta(), tX.lambdaPhi(),
-                                                           tX.lambdaMass());
+                auto protonVec1 = ROOT::Math::PtEtaPhiMVector(t1.protonPt(), t1.protonEta(), t1.protonPhi(),
+                                                              o2::constants::physics::MassProton);
+                auto lambdaVec1 = ROOT::Math::PtEtaPhiMVector(t1.lambdaPt(), t1.lambdaEta(), t1.lambdaPhi(),
+                                                              t1.lambdaMass());
+                auto protonVec2 = ROOT::Math::PtEtaPhiMVector(tX.protonPt(), tX.protonEta(), tX.protonPhi(),
+                                                              o2::constants::physics::MassProton);
+                auto lambdaVec2 = ROOT::Math::PtEtaPhiMVector(tX.lambdaPt(), tX.lambdaEta(), tX.lambdaPhi(),
+                                                              tX.lambdaMass());
 
                 const float dPhi = RecoDecay::constrainAngle(
-                  RecoDecay::constrainAngle(lambda.Phi(), 0.0F, harmonic) -
-                    RecoDecay::constrainAngle(lambda2.Phi(), 0.0F, harmonic),
+                  RecoDecay::constrainAngle(lambdaVec1.Phi(), 0.0F, harmonic) -
+                    RecoDecay::constrainAngle(lambdaVec2.Phi(), 0.0F, harmonic),
                   -TMath::Pi(), harmonicDphi);
 
                 if (fillHistConfig.fillBasicQAHistos) {
                   histos.fill(HIST("deltaPhiMix"), dPhi, wBase);
                 }
                 fillHistograms(t1.v0Status(), tX.v0Status(),
-                               lambda, lambda2, proton, proton2,
+                               lambdaVec1, lambdaVec2, protonVec1, protonVec2,
                                1, wBase, 2);
               }
             }
@@ -4197,15 +4199,15 @@ struct lambdaspincorrderived {
             fillFixedLegControlMap(tX.v0Status(), t2.v0Status(), 1, false,
                                    ROOT::Math::PtEtaPhiMVector(t2.lambdaPt(), t2.lambdaEta(), t2.lambdaPhi(), t2.lambdaMass()),
                                    wSELeg1);
-            auto proton = ROOT::Math::PtEtaPhiMVector(tX.protonPt(), tX.protonEta(), tX.protonPhi(), o2::constants::physics::MassProton);
-            auto lambda = ROOT::Math::PtEtaPhiMVector(tX.lambdaPt(), tX.lambdaEta(), tX.lambdaPhi(), tX.lambdaMass());
-            auto proton2 = ROOT::Math::PtEtaPhiMVector(t2.protonPt(), t2.protonEta(), t2.protonPhi(), o2::constants::physics::MassProton);
-            auto lambda2 = ROOT::Math::PtEtaPhiMVector(t2.lambdaPt(), t2.lambdaEta(), t2.lambdaPhi(), t2.lambdaMass());
+            auto protonVec1 = ROOT::Math::PtEtaPhiMVector(tX.protonPt(), tX.protonEta(), tX.protonPhi(), o2::constants::physics::MassProton);
+            auto lambdaVec1 = ROOT::Math::PtEtaPhiMVector(tX.lambdaPt(), tX.lambdaEta(), tX.lambdaPhi(), tX.lambdaMass());
+            auto protonVec2 = ROOT::Math::PtEtaPhiMVector(t2.protonPt(), t2.protonEta(), t2.protonPhi(), o2::constants::physics::MassProton);
+            auto lambdaVec2 = ROOT::Math::PtEtaPhiMVector(t2.lambdaPt(), t2.lambdaEta(), t2.lambdaPhi(), t2.lambdaMass());
 
             // const int ptype = pairTypeCode(tX.v0Status(), t2.v0Status());
 
             const float meWeight = finalMixWeightLeg1;
-            const float dPhi = deltaPhiMinusPiToPi(static_cast<float>(lambda.Phi()), static_cast<float>(lambda2.Phi()));
+            const float dPhi = deltaPhiMinusPiToPi(static_cast<float>(lambdaVec1.Phi()), static_cast<float>(lambdaVec2.Phi()));
             if ((tX.v0Status() == 0 && t2.v0Status() == 1) || (tX.v0Status() == 1 && t2.v0Status() == 0)) {
               if (fillHistConfig.fillBasicQAHistos) {
                 histos.fill(HIST("deltaPhiMix"), dPhi, meWeight);
@@ -4215,11 +4217,11 @@ struct lambdaspincorrderived {
             const int s2 = t2.v0Status();
 
             if (s1 == 0 && s2 == 1) {
-              fillHistograms(0, 1, lambda, lambda2, proton, proton2, 1, meWeight, 1, 1);
+              fillHistograms(0, 1, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, 1, 1);
             } else if (s1 == 1 && s2 == 0) {
-              fillHistograms(1, 0, lambda, lambda2, proton, proton2, 1, meWeight, 1, 1);
+              fillHistograms(1, 0, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, 1, 1);
             } else {
-              fillHistograms(s1, s2, lambda, lambda2, proton, proton2, 1, meWeight, 1, 1);
+              fillHistograms(s1, s2, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, 1, 1);
             }
           }
         }
@@ -4256,25 +4258,25 @@ struct lambdaspincorrderived {
             fillFixedLegControlMap(t1.v0Status(), tY.v0Status(), 2, false,
                                    ROOT::Math::PtEtaPhiMVector(t1.lambdaPt(), t1.lambdaEta(), t1.lambdaPhi(), t1.lambdaMass()),
                                    wSELeg2);
-            auto proton = ROOT::Math::PtEtaPhiMVector(t1.protonPt(), t1.protonEta(), t1.protonPhi(), o2::constants::physics::MassProton);
-            auto lambda = ROOT::Math::PtEtaPhiMVector(t1.lambdaPt(), t1.lambdaEta(), t1.lambdaPhi(), t1.lambdaMass());
-            auto proton2 = ROOT::Math::PtEtaPhiMVector(tY.protonPt(), tY.protonEta(), tY.protonPhi(), o2::constants::physics::MassProton);
-            auto lambda2 = ROOT::Math::PtEtaPhiMVector(tY.lambdaPt(), tY.lambdaEta(), tY.lambdaPhi(), tY.lambdaMass());
+            auto protonVec1 = ROOT::Math::PtEtaPhiMVector(t1.protonPt(), t1.protonEta(), t1.protonPhi(), o2::constants::physics::MassProton);
+            auto lambdaVec1 = ROOT::Math::PtEtaPhiMVector(t1.lambdaPt(), t1.lambdaEta(), t1.lambdaPhi(), t1.lambdaMass());
+            auto protonVec2 = ROOT::Math::PtEtaPhiMVector(tY.protonPt(), tY.protonEta(), tY.protonPhi(), o2::constants::physics::MassProton);
+            auto lambdaVec2 = ROOT::Math::PtEtaPhiMVector(tY.lambdaPt(), tY.lambdaEta(), tY.lambdaPhi(), tY.lambdaMass());
 
             // const int ptype = pairTypeCode(t1.v0Status(), tY.v0Status());
             const float meWeight = finalMixWeightLeg2;
-            const float dPhi = deltaPhiMinusPiToPi(static_cast<float>(lambda.Phi()), static_cast<float>(lambda2.Phi()));
+            const float dPhi = deltaPhiMinusPiToPi(static_cast<float>(lambdaVec1.Phi()), static_cast<float>(lambdaVec2.Phi()));
             if (fillHistConfig.fillBasicQAHistos) {
               histos.fill(HIST("deltaPhiMix"), dPhi, meWeight);
             }
             const int s1 = t1.v0Status();
             const int s2 = tY.v0Status();
             if (s1 == 0 && s2 == 1) {
-              fillHistograms(0, 1, lambda, lambda2, proton, proton2, 1, meWeight, 2, 2);
+              fillHistograms(0, 1, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, 2, 2);
             } else if (s1 == 1 && s2 == 0) {
-              fillHistograms(1, 0, lambda, lambda2, proton, proton2, 1, meWeight, 2, 2);
+              fillHistograms(1, 0, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, 2, 2);
             } else {
-              fillHistograms(s1, s2, lambda, lambda2, proton, proton2, 1, meWeight, 2, 2);
+              fillHistograms(s1, s2, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, 2, 2);
             }
           }
         }
@@ -4819,13 +4821,13 @@ struct lambdaspincorrderived {
                                    ROOT::Math::PtEtaPhiMVector(t2.lambdaPt(), t2.lambdaEta(), t2.lambdaPhi(), t2.lambdaMass()),
                                    wSELeg1);
 
-            auto proton = ROOT::Math::PtEtaPhiMVector(tX.protonPt(), tX.protonEta(), tX.protonPhi(), o2::constants::physics::MassProton);
-            auto lambda = ROOT::Math::PtEtaPhiMVector(tX.lambdaPt(), tX.lambdaEta(), tX.lambdaPhi(), tX.lambdaMass());
-            auto proton2 = ROOT::Math::PtEtaPhiMVector(t2.protonPt(), t2.protonEta(), t2.protonPhi(), o2::constants::physics::MassProton);
-            auto lambda2 = ROOT::Math::PtEtaPhiMVector(t2.lambdaPt(), t2.lambdaEta(), t2.lambdaPhi(), t2.lambdaMass());
+            auto protonVec1 = ROOT::Math::PtEtaPhiMVector(tX.protonPt(), tX.protonEta(), tX.protonPhi(), o2::constants::physics::MassProton);
+            auto lambdaVec1 = ROOT::Math::PtEtaPhiMVector(tX.lambdaPt(), tX.lambdaEta(), tX.lambdaPhi(), tX.lambdaMass());
+            auto protonVec2 = ROOT::Math::PtEtaPhiMVector(t2.protonPt(), t2.protonEta(), t2.protonPhi(), o2::constants::physics::MassProton);
+            auto lambdaVec2 = ROOT::Math::PtEtaPhiMVector(t2.lambdaPt(), t2.lambdaEta(), t2.lambdaPhi(), t2.lambdaMass());
 
             const float meWeight = finalMixWeightLeg1;
-            const float dPhi = deltaPhiMinusPiToPi(static_cast<float>(lambda.Phi()), static_cast<float>(lambda2.Phi()));
+            const float dPhi = deltaPhiMinusPiToPi(static_cast<float>(lambdaVec1.Phi()), static_cast<float>(lambdaVec2.Phi()));
             if ((tX.v0Status() == 0 && t2.v0Status() == 1) || (tX.v0Status() == 1 && t2.v0Status() == 0)) {
               if (fillHistConfig.fillBasicQAHistos) {
                 histos.fill(HIST("deltaPhiMix"), dPhi, meWeight);
@@ -4838,11 +4840,11 @@ struct lambdaspincorrderived {
             for (const auto& sysId : commonSys) {
               if (selectionV0Sys(tX, sysCuts[sysId])) {
                 if (s1 == 0 && s2 == 1) {
-                  fillHistogramsSys(0, 1, lambda, lambda2, proton, proton2, 1, meWeight, sysId, 1, 1);
+                  fillHistogramsSys(0, 1, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, sysId, 1, 1);
                 } else if (s1 == 1 && s2 == 0) {
-                  fillHistogramsSys(0, 1, lambda2, lambda, proton2, proton, 1, meWeight, sysId, 2, 1);
+                  fillHistogramsSys(0, 1, lambdaVec2, lambdaVec1, protonVec2, protonVec1, 1, meWeight, sysId, 2, 1);
                 } else {
-                  fillHistogramsSys(s1, s2, lambda, lambda2, proton, proton2, 1, meWeight, sysId, 1, 1);
+                  fillHistogramsSys(s1, s2, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, sysId, 1, 1);
                 }
               }
             }
@@ -4881,13 +4883,13 @@ struct lambdaspincorrderived {
                                    ROOT::Math::PtEtaPhiMVector(t1.lambdaPt(), t1.lambdaEta(), t1.lambdaPhi(), t1.lambdaMass()),
                                    wSELeg2);
 
-            auto proton = ROOT::Math::PtEtaPhiMVector(t1.protonPt(), t1.protonEta(), t1.protonPhi(), o2::constants::physics::MassProton);
-            auto lambda = ROOT::Math::PtEtaPhiMVector(t1.lambdaPt(), t1.lambdaEta(), t1.lambdaPhi(), t1.lambdaMass());
-            auto proton2 = ROOT::Math::PtEtaPhiMVector(tY.protonPt(), tY.protonEta(), tY.protonPhi(), o2::constants::physics::MassProton);
-            auto lambda2 = ROOT::Math::PtEtaPhiMVector(tY.lambdaPt(), tY.lambdaEta(), tY.lambdaPhi(), tY.lambdaMass());
+            auto protonVec1 = ROOT::Math::PtEtaPhiMVector(t1.protonPt(), t1.protonEta(), t1.protonPhi(), o2::constants::physics::MassProton);
+            auto lambdaVec1 = ROOT::Math::PtEtaPhiMVector(t1.lambdaPt(), t1.lambdaEta(), t1.lambdaPhi(), t1.lambdaMass());
+            auto protonVec2 = ROOT::Math::PtEtaPhiMVector(tY.protonPt(), tY.protonEta(), tY.protonPhi(), o2::constants::physics::MassProton);
+            auto lambdaVec2 = ROOT::Math::PtEtaPhiMVector(tY.lambdaPt(), tY.lambdaEta(), tY.lambdaPhi(), tY.lambdaMass());
 
             const float meWeight = finalMixWeightLeg2;
-            const float dPhi = deltaPhiMinusPiToPi(static_cast<float>(lambda.Phi()), static_cast<float>(lambda2.Phi()));
+            const float dPhi = deltaPhiMinusPiToPi(static_cast<float>(lambdaVec1.Phi()), static_cast<float>(lambdaVec2.Phi()));
             if (fillHistConfig.fillBasicQAHistos) {
               histos.fill(HIST("deltaPhiMix"), dPhi, meWeight);
             }
@@ -4898,11 +4900,11 @@ struct lambdaspincorrderived {
             for (const auto& sysId : commonSys) {
               if (selectionV0Sys(tY, sysCuts[sysId])) {
                 if (s1 == 0 && s2 == 1) {
-                  fillHistogramsSys(0, 1, lambda, lambda2, proton, proton2, 1, meWeight, sysId, 2, 2);
+                  fillHistogramsSys(0, 1, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, sysId, 2, 2);
                 } else if (s1 == 1 && s2 == 0) {
-                  fillHistogramsSys(0, 1, lambda2, lambda, proton2, proton, 1, meWeight, sysId, 1, 2);
+                  fillHistogramsSys(0, 1, lambdaVec2, lambdaVec1, protonVec2, protonVec1, 1, meWeight, sysId, 1, 2);
                 } else {
-                  fillHistogramsSys(s1, s2, lambda, lambda2, proton, proton2, 1, meWeight, sysId, 2, 2);
+                  fillHistogramsSys(s1, s2, lambdaVec1, lambdaVec2, protonVec1, protonVec2, 1, meWeight, sysId, 2, 2);
                 }
               }
             }
