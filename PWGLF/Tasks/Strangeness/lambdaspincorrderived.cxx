@@ -55,7 +55,6 @@
 #include <unordered_set>
 #include <utility>
 #include <vector>
-#include <cstdint>
 
 using namespace o2;
 using namespace o2::framework;

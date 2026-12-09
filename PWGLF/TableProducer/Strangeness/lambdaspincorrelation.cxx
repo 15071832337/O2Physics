@@ -40,11 +40,11 @@
 #include <Math/Vector4D.h> // IWYU pragma: keep (do not replace with Math/Vector4Dfwd.h)
 #include <Math/Vector4Dfwd.h>
 
+#include <cstdint>
 #include <iterator>
 #include <string>
 #include <tuple>
 #include <vector>
-#include <cstdint>
 
 using namespace o2;
 using namespace o2::framework;
